@@ -1,0 +1,21 @@
+:root {
+  color-scheme:dark;
+  --ground:#070d06;--hero:#050906;--panel:#101a10;--ink:#f3fbe6;--soft:#c1c9bd;
+  --accent:#c7e9a5;--focus:#8fcf6a;--primary:#c7e9a5;--primary-hot:#ddffc1;--primary-ink:#12200c;
+  --edge:#ecffe73d;--rule:#e0f3d529;--field:#71816c;--active-edge:#c7e9a542;--selected:#c7e9a51c;
+  --wave-edge:#20241f;--glass:#171c18ad;--sheen:#f5fff317;--inside:#f6ffeb0d;
+  --atmosphere:#1120137a;--veil:#050906cf;--top:#050906b5;
+  --ces:url('/ces-dark.svg');--name:url('/name-dark.svg');--poster:url('/graphite.webp');
+  --side:clamp(24px,5.4vw,160px);--label:clamp(12px,.91vw,15px);--ui:clamp(14px,1.05vw,17px);
+  --action:clamp(15px,1.08vw,18px);--body:clamp(16px,1.24vw,20px);--display:clamp(50px,6.2vw,112px);
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+:root[data-theme=light] {
+  color-scheme:light;
+  --ground:#f3fbe6;--hero:#f5f8ed;--panel:#e3eed9;--ink:#1b3b1a;--soft:#384c37;
+  --accent:#2e5d2c;--focus:#2e5d2c;--primary:#1b3b1a;--primary-hot:#2e5d2c;--primary-ink:#f3fbe6;
+  --edge:#263d2447;--rule:#1b3b1a38;--field:#688466;--active-edge:#2e5d2c4d;--selected:#8fcf6a3b;
+  --wave-edge:#f5f8ed;--glass:#f9fff3b8;--sheen:#fff8;--inside:#2d401312;
+  --atmosphere:#fdfef9;--veil:#f5f8eddb;--top:#f5f8edc9;
+  --ces:url('/ces-light.svg');--name:url('/name-light.svg');--poster:url('/silver.webp');
+}

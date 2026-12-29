@@ -1,0 +1,29 @@
+{
+  "name":"through-my-eyes",
+  "version":"0.1.0",
+  "private":true,
+  "scripts":{
+    "dev":"next dev --hostname 127.0.0.1",
+    "build":"next build --webpack",
+    "preview:export":"node art/preview.mjs",
+    "start":"next start --hostname 127.0.0.1",
+    "typecheck":"tsc --noEmit",
+    "test":"node --test tests/*.test.mjs"
+  },
+  "dependencies":{
+    "next":"16.5.3",
+    "react":"^19.2.0",
+    "react-dom":"^19.2.0",
+    "@fontsource-variable/manrope":"^5",
+    "@fontsource/anton":"^5",
+    "@fontsource/ibm-plex-mono":"^5"
+  },
+  "devDependencies":{
+    "typescript":"^5.9",
+    "@types/node":"^24",
+    "@types/react":"^19",
+    "@types/react-dom":"^19",
+    "playwright-core":"^1.55",
+    "sharp":"^0.34.3"
+  }
+}
