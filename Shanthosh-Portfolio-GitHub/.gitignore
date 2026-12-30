@@ -1,0 +1,34 @@
+# Dependencies and generated output
+node_modules/
+.next/
+out/
+dist/
+build/
+preview/
+coverage/
+tmp/
+test-results/
+playwright-report/
+next-env.d.ts
+*.tsbuildinfo
+*.log
+
+# Local configuration and private material
+.env*
+!.env.example
+.npmrc
+.vercel/
+*.pem
+*.key
+*.p12
+*.pfx
+*.pdf
+*.zip
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+preview-v2/
+review/
+public/films/

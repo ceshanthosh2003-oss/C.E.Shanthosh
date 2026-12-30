@@ -4,11 +4,20 @@ import { Icon, Strand } from './symbols'
 import Scene from './scene'
 
 const destinations=['Home','Work','Expertise','About','Resume','Contact']
-const video='/creative-dna.mp4'
+import {Gallery} from './work'
+import {Guide} from './guide'
+import {Profiles,Contact} from './hiring'
+import {filters,roles,reel as video,reelTitle} from './catalogue'
 const get=(key:string)=>{try{return localStorage.getItem('ces-'+key)}catch{return null}}
 const put=(key:string,value:string)=>{try{localStorage.setItem('ces-'+key,value)}catch{}}
 
 export default function Portfolio({children}:{children:React.ReactNode}) {
+  const [paired,pair]=useState(false)
+  const [filter,setFilter]=useState('All work')
+  const [role,choose]=useState(0)
+  const [message,setMessage]=useState('')
+  function select(f:string){setFilter(f);try{sessionStorage.setItem('ces-filter',f)}catch{}}
+  function setRole(i:number){choose(i);try{sessionStorage.setItem('ces-role',String(i))}catch{}}
   const [active,setActive]=useState('Home')
   const [light,setLight]=useState(false)
   const [sound,setSound]=useState(false)
@@ -27,15 +36,31 @@ export default function Portfolio({children}:{children:React.ReactNode}) {
   const finish=useCallback(()=>{setIntro(false)},[])
 
   useEffect(()=>{
+    // Opt-in local review counters only. No user text, identifiers or storage.
+    const metrics=new URLSearchParams(location.search).get('metrics')==='1'
+    function count(e:Event){
+      if(!(e.target instanceof Element))return
+      for(const [selector,name] of Object.entries({'.guide-launch':'guide','.hiring-link':'recruiter','.actions .primary':'reel','.work-tile':'project','.filters button':'filter','.brief button':'brief','.contact button':'contact-action'})){
+        if(e.target.closest(selector)){performance.mark('portfolio-'+name);break}
+      }
+    }
+    if(metrics)document.addEventListener('click',count)
     const motion=matchMedia('(prefers-reduced-motion: reduce)')
     const data=(navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData
     const blocked=()=>motion.matches || !!data || !window.ResizeObserver || !window.IntersectionObserver
     const sync=()=>{setReduced(blocked()); if(blocked())finish()}
     sync()
+    try{
+      const tag=sessionStorage.getItem('ces-filter')||''
+      const i=Number(sessionStorage.getItem('ces-role'))
+      if(filters.includes(tag))setFilter(tag)
+      if(roles[i])choose(i)
+    }catch{}
+    pair(get('pair')==='1')
     setLight(get('theme')==='light')
     setSound(get('sound')==='1')
     setPaused(get('pause')==='1')
-    if(!location.hash && scrollY<2 && !blocked() && get('pause')!=='1' && get('visited')!=='1'){
+    if(get("pair")!=="1" && !location.hash && scrollY<2 && !blocked() && get('pause')!=='1' && get('visited')!=='1'){
       setIntro(true)
       put('visited','1')
     }
@@ -72,6 +97,7 @@ export default function Portfolio({children}:{children:React.ReactNode}) {
     document.addEventListener('focusin',dismiss)
     document.addEventListener('keydown',escape)
     return ()=>{
+      if(metrics)document.removeEventListener('click',count)
       motion.removeEventListener('change',sync)
       window.removeEventListener('scroll',scrolled)
       window.removeEventListener('resize',scrolled)
@@ -130,6 +156,14 @@ export default function Portfolio({children}:{children:React.ReactNode}) {
     film.load()
     setPlaying(false)
   }
+  function replay(){
+    if(paused)changeMotion()
+    pair(false)
+    put('pair','0')
+    window.scrollTo({top:0,behavior:'instant'})
+    history.replaceState(null,'','#home')
+    setIntro(true)
+  }
   const motionLabel=intro?'Skip intro':paused?'Resume motion':'Pause motion'
   return <div className="portfolio" onClickCapture={e=>{
     if(sound && (e.target as Element).closest('a,button,summary') && !(e.target as Element).closest('.audio'))clickSound()
@@ -165,54 +199,41 @@ export default function Portfolio({children}:{children:React.ReactNode}) {
 
     <main id="main">
       <section id="home" className="hero" aria-labelledby="title">
-        <Scene intro={intro} paused={paused||reduced||playing} finish={finish}/>
+        <Scene light={light} paired={paired} intro={intro} paused={paused||reduced||playing} finish={finish}/>
         <div className="pitch">
           <p className="signature"><Strand/>Through my eyes</p>
           <h1 id="title"><span className="sr">C.E. SHANTHOSH</span></h1>
           <p className="role">Creative Producer &amp; Multidisciplinary Visual Artist</p>
           <ul className="skills">{['Cinematography','Editing','Motion Design','CGI'].map(s=><li key={s}>{s}</li>)}</ul>
           <div className="actions">
-            <a href={video} className="cta primary" aria-haspopup="dialog" title="Play the 12-second Creative DNA motion study" onClick={play}><Icon name="play" size={19}/>Showreel Preview</a>
+            <a href={video} className="cta primary" aria-haspopup="dialog" title="Play film" onClick={play}><Icon name="play" size={19}/>{reelTitle}</a>
             <a href="#work" className="cta glass" onClick={finish}>Explore Work<Icon name="angle" size={17}/></a>
           </div>
+          <button className="hiring-link" onClick={()=>window.dispatchEvent(new Event('recruiter'))}>Hiring for a role? <span>Find a resume</span> <Icon name="arrow" size={15}/></button>
         </div>
         <div className="hero-base">
           <span className="place"><Icon name="globe" size={18}/>Chennai, India</span>
-          <a className="scroll" href="#work"><Icon name="down" size={17}/>Scroll to explore</a>
-          {!reduced && <button className="motion" onClick={intro?finish:changeMotion}><span className="glass"><Icon name={intro?'arrow':paused?'play':'pause'} size={16}/></span>{motionLabel}</button>}
-        </div>
-      </section>
-
-      <section id="work" className="chapter work" aria-labelledby="work-heading">
-        <h2 id="work-heading">Selected work</h2>
-        <div className="feature">
-          <a className="still" href={video} onClick={play} aria-label="Play Creative DNA study" aria-haspopup="dialog">
-            <img src="/helix.webp" alt="Two strands of light form a double helix." width="1280" height="720" loading="lazy"/>
-            <span className="glass"><Icon name="play" size={30}/></span>
-          </a>
-          <div>
-            <p className="caption">Portfolio identity study　/　00:12</p>
-            <h3>Creative DNA</h3>
-            <p>Two strands of light twist into an iris. At its centre, a camera aperture opens. This motion study connects the way I see a shot to the tools I use to make it.</p>
-            <a className="text-action" href={video} onClick={play} aria-haspopup="dialog">Play study <Icon name="play" size={16}/></a>
-            {!reduced && <a href="#home" className="text-action replay" onClick={()=>{
-              if(paused)changeMotion()
-              window.scrollTo({top:0,behavior:'instant'})
-              setIntro(true)
-            }}>Replay intro <Icon name="replay" size={17}/></a>}
+          <div className="motion-tools">
+            <button aria-pressed={paired} className="motion" onClick={()=>{finish();pair(!paired);put('pair',paired?'0':'1')}}><span className="glass"><Icon name="eye" size={17}/></span>{paired?'Single eye':'Dual gaze'}</button>
+            {!reduced && <button className="motion" aria-label={motionLabel} onClick={intro?finish:changeMotion}><span className="glass"><Icon name={intro?'arrow':paused?'play':'pause'} size={16}/></span><b>{motionLabel}</b></button>}
           </div>
         </div>
       </section>
+
+      <Guide compact={compact} onOpen={()=>{finish();setMenu(false)}} role={setRole} select={select} brief={draft=>setMessage(prev=>prev.trim()?prev+'\n\n'+draft:draft)}/>
+      <Gallery filter={filter} select={select} reduced={reduced||paused} replay={reduced?undefined:replay}/>
       {children}
+      <Profiles index={role} setIndex={setRole} select={select}/>
+      <Contact message={message} setMessage={setMessage}/>
     </main>
     <footer><a className="monogram" aria-label="C.E. Shanthosh home" href="#home"/><a className="text-action" href="#home">Back to top <Icon name="arrow" size={18}/></a></footer>
 
     <dialog ref={panel} onClose={close} aria-labelledby="film-title">
-      <div className="film-bar"><h2 id="film-title">Creative DNA <span>Showreel player preview</span></h2>
+      <div className="film-bar"><h2 id="film-title">{video==='/creative-dna.mp4'?'Creative DNA':'Showreel'} <span>C.E. Shanthosh</span></h2>
         <button autoFocus type="button" className="glass" aria-label="Close player" onClick={()=>panel.current?.close()}><Icon name="close"/></button>
       </div>
-      <video ref={player} preload="none" poster="/helix.webp" controls playsInline aria-label="Creative DNA, a silent identity study" aria-describedby="film-summary" onError={()=>{if(player.current?.hasAttribute('src'))setFailed(true)}}/>
-      <div className="film-note"><p id="film-summary">{failed?'Playback failed. Try opening the MP4 directly.':'Silent concept film for the portfolio opening. A helix becomes an iris and reveals the artist’s name.'}</p><a href={video}>Open MP4</a></div>
+      <video ref={player} preload="none" poster="/helix.webp" controls playsInline aria-label={reelTitle} aria-describedby="film-summary" onError={()=>{if(player.current?.hasAttribute('src'))setFailed(true)}}/>
+      <div className="film-note"><p id="film-summary">{failed?'Playback failed. Try opening the MP4 directly.':video!=='/creative-dna.mp4'?'Showreel by C.E. Shanthosh.':'Silent concept film for the portfolio opening. A helix becomes an iris and reveals the artist’s name.'}</p><a href={video}>Open MP4</a></div>
     </dialog>
   </div>
 }

@@ -1,0 +1,39 @@
+[
+  {
+    "id": "dna",
+    "title": "Creative DNA",
+    "kind": "Identity film",
+    "tags": [
+      "Motion",
+      "Editing",
+      "CGI"
+    ],
+    "time": "00:12",
+    "summary": "Two strands of light turn into the iris of a mechanical eye.",
+    "objective": "Connect the six disciplines in a single opening shot.",
+    "process": "Particles follow two helical paths. A virtual camera turns along the axis, where those paths open into radial fibres and a nine-blade shutter.",
+    "tools": "TypeScript, Canvas and FFmpeg",
+    "output": "Silent identity study for this website.",
+    "alt": "A luminous double helix against a dark green field.",
+    "reference": false,
+    "credit": "Portfolio design study developed with AI assistance for C.E. Shanthosh."
+  },
+  {
+    "id": "iris",
+    "title": "Through my eyes",
+    "kind": "Interactive study",
+    "tags": [
+      "CGI",
+      "Motion"
+    ],
+    "time": "3D",
+    "summary": "Rotate a digital eye under a fixed studio light.",
+    "objective": "Give the visitor a way to examine the optical materials behind the opening image.",
+    "process": "A shader projects the iris onto a sphere. The surface rotates under a fixed light, which keeps the reflection separate from the painted fibres.",
+    "tools": "WebGL, GLSL and generated iris artwork",
+    "output": "Interactive website study with an optional 3D viewer.",
+    "alt": "Green optical iris surrounded by graphite.",
+    "reference": false,
+    "credit": "Portfolio design study developed with AI assistance for C.E. Shanthosh."
+  }
+]

@@ -1,63 +1,130 @@
 'use client'
-import { useState } from 'react'
-import { Icon } from './symbols'
+import {useEffect,useRef,useState} from 'react'
+import {Icon} from './symbols'
+import {roles,navigate,profileEmail} from './catalogue'
+import {enquiryTypes} from './enquiry'
 
-const roles = [
-  ['Creative Producer', 'I take commercial films from the client brief to the final master. I develop the concept, plan the budget and storyboard, coordinate the crew and direct the shoot through post-production.', 'Concept development, art direction, budgeting, crew coordination and delivery'],
-  ['Cinematographer', 'I plan how light, composition and camera movement will tell the story. My work ranges from framing architectural spaces on location to controlling reflections on products in the studio.', 'Shot planning, lens selection, studio lighting, location lighting and camera operation'],
-  ['Video Editor', 'I edit brand films, explainers and short commercials. I shape the pace around the story, then work through sound, colour and the different cuts required for each screen.', 'Premiere Pro, Final Cut Pro and DaVinci Resolve'],
-  ['Motion Graphics Designer', 'I design animated titles, logo reveals and graphics for brand films. I use timing and typography to guide the viewer through each idea, then composite the graphics into the edit.', 'After Effects, Illustrator and Photoshop'],
-  ['3D Artist', 'I build product and architectural scenes from models and surface textures. I shape the lighting and camera move, then render and composite the shot for the edit.', 'Blender, Autodesk Maya and Substance 3D Painter'],
-]
-export function Profiles(){
-  const [index,setIndex]=useState(0)
-  const [role,summary,tools]=roles[index]
+export function Profiles({index,setIndex,select}:{index:number,setIndex:(i:number)=>void,select:(f:string)=>void}){
+  const role=roles[index]
   return <section className="chapter columns resume" id="resume" aria-labelledby="resume-heading">
     <div>
       <h2 id="resume-heading">Resume</h2>
       <div className="roles" role="group" aria-label="Choose a role">
-        {roles.map(([title],i)=><button key={title} aria-pressed={index===i} onClick={()=>setIndex(i)}>{title}<Icon name="arrow" size={18}/></button>)}
+        {roles.map((r,i)=><button key={r.id} aria-pressed={index===i} onClick={()=>setIndex(i)}>{r.title}<Icon name="arrow" size={18}/></button>)}
       </div>
     </div>
     <article className="profile" aria-live="polite" aria-atomic="true">
       <p className="caption">C.E. Shanthosh　/　Role profile</p>
-      <h3>{role}</h3>
-      <p>{summary}</p>
-      <h4>{index<2?'Focus':'Tools'}</h4><p>{tools}</p>
-      <h4>Education</h4>
-      <p>Bachelor of Commerce, Manonmaniam Sundaranar University. Creative training at IMAGE Creative Education, Chennai.</p>
-      <button className="text-action" onClick={()=>window.print()}>Print role profile <Icon name="print" size={18}/></button>
+      <h3>{role.title}</h3>
+      <p>{role.bio}</p>
+      <h4>{index<2?'Focus':'Tools'}</h4><p>{role.focus}</p>
+      <h4>Education</h4><p>Bachelor of Commerce, Manonmaniam Sundaranar University. Creative training at IMAGE Creative Education, Chennai.</p>
+      <div className="profile-actions">
+        <button className="text-action" onClick={()=>window.print()}>Print role profile <Icon name="print" size={17}/></button>
+      </div>
+      <div className="profile-actions">
+        <button className="text-action" onClick={()=>{select(role.filter);navigate('work')}}>Related work<Icon name="arrow" size={16}/></button>
+        <a className="text-action" href="#contact">Contact<Icon name="angle" size={16}/></a>
+      </div>
     </article>
   </section>
 }
 
-export function Contact(){
+type Challenge={render:(node:HTMLElement,opts:object)=>string,reset:(id:string)=>void,remove:(id:string)=>void}
+declare global {interface Window{turnstile?:Challenge}}
+
+export function Contact({message,setMessage}:{message:string,setMessage:(s:string)=>void}){
   const [status,setStatus]=useState('')
   const [manual,setManual]=useState('')
+  const [token,verify]=useState('')
+  const [live,enable]=useState(false)
+  const [busy,sending]=useState(false)
+  const [intent,start]=useState(false)
+  const widget=useRef<HTMLDivElement>(null)
+  const challenge=useRef('')
+  const lock=useRef(false)
+  const form=useRef<HTMLFormElement>(null)
+  useEffect(()=>{
+    if(!intent||location.protocol==='file:')return
+    let alive=true
+    const script=document.createElement('script')
+    fetch('/api/contact').then(r=>r.json()).then(({siteKey})=>{
+      if(!alive||!siteKey)return
+      enable(true)
+      script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+      const fail=()=>{verify('');setStatus('Verification unavailable. You can still copy your enquiry.')}
+      script.onerror=fail
+      script.onload=()=>{
+        if(!alive||!widget.current||!window.turnstile)return
+        challenge.current=window.turnstile.render(widget.current,{sitekey:siteKey,action:'contact',size:'flexible',callback:verify,'expired-callback':()=>verify(''),'error-callback':fail})
+      }
+      document.head.appendChild(script)
+    }).catch(()=>{})
+    return ()=>{alive=false;script.remove();if(challenge.current)window.turnstile?.remove(challenge.current)}
+  },[intent])
+  useEffect(()=>{
+    if(message&&form.current&&document.activeElement?.tagName!=='TEXTAREA'){
+      const field=form.current.elements.namedItem('type') as HTMLSelectElement
+      if(field&&!field.value)field.value='Freelance project'
+      setStatus('');setManual('')
+    }
+  },[message])
+  function content(){
+    const data=new FormData(form.current!)
+    const body=/^Hi Shanthosh,/i.test(message.trim())?message:'Hi Shanthosh,\n\n'+message
+    return [data.get('type'),'',body,'',data.get('name'),data.get('company'),data.get('email')].filter((s,i)=>i!==5||s).join('\n')
+  }
+  async function copy(){
+    if(!form.current?.reportValidity())return
+    if(!message.trim()){setStatus('Enter your message.');return}
+    const text=content()
+    try{await navigator.clipboard.writeText(text);setStatus('Draft copied. No message was sent.')}
+    catch{setManual(text);setStatus('Select and copy the draft below.')}
+  }
+  async function submit(e:React.FormEvent<HTMLFormElement>){
+    e.preventDefault()
+    if(lock.current)return
+    if(!message.trim()){setStatus('Enter your message.');return}
+    if(!live){
+      if(profileEmail)location.href='mailto:'+profileEmail+'?subject=Portfolio%20enquiry&body='+encodeURIComponent(content())
+      else await copy()
+      return
+    }
+    if(!token){setStatus('Complete verification before sending.');return}
+    const values=Object.fromEntries(new FormData(e.currentTarget))
+    lock.current=true;sending(true);setStatus('Sending…')
+    try{
+      const res=await fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...values,token}),signal:AbortSignal.timeout(18000)})
+      const result=await res.json()
+      if(res.ok){form.current?.reset();setMessage('');setManual('')}
+      setStatus(result.message)
+    }catch{setStatus('Delivery could not be confirmed. Your message is still here.')}
+    finally{lock.current=false;sending(false);verify('');if(challenge.current)window.turnstile?.reset(challenge.current)}
+  }
   return <section id="contact" className="chapter columns contact" aria-labelledby="contact-heading">
     <div>
       <h2 id="contact-heading">Let’s work<br/> together.</h2>
       <p>Tell me what you’re making, where it will be seen and when you need the final cut.</p>
-      <p className="draft">Local preview. You can copy your enquiry here. Nothing is sent or saved.</p>
+      {profileEmail&&<a className="text-action" href={'mailto:'+profileEmail}>{profileEmail} <Icon name="angle" size={18}/></a>}
+      <p className="draft">{live?'Spam verification runs through Cloudflare. Sending shares your enquiry with the email service.':profileEmail?'Open a draft in your email app to review and send it.':'Copy your draft to keep it on your device. This form does not send email.'}</p>
     </div>
-    <form onInput={()=>{setStatus('');setManual('')}} onSubmit={async e=>{
-      e.preventDefault()
-      const fields=new FormData(e.currentTarget)
-      const company=String(fields.get('company')||'').trim()
-      const draft=[fields.get('type'),'','Hi Shanthosh,',fields.get('message'),'',fields.get('name'),...(company?[company]:[]),fields.get('email')].join('\n')
-      try{await navigator.clipboard.writeText(draft);setStatus('Draft copied. No message was sent.')}
-      catch{setManual(draft);setStatus('Select and copy the draft below.')}
-    }}>
-      <label>Name<input required name="name" autoComplete="name" maxLength={100} pattern=".*\S.*"/></label>
-      <label>Email<input required type="email" name="email" autoComplete="email" maxLength={254}/></label>
-      <label>Company (optional)<input name="company" autoComplete="organization" maxLength={120}/></label>
-      <label>Enquiry type<select name="type" required defaultValue="">
+    <form ref={form} onFocus={()=>start(true)} onInput={()=>{setStatus('');setManual('')}} onSubmit={submit}>
+      <label>Name<input required name="name" autoComplete="name" maxLength={100} pattern=".*\S.*" readOnly={busy}/></label>
+      <label>Email<input required type="email" name="email" autoComplete="email" maxLength={254} readOnly={busy}/></label>
+      <label>Company (optional)<input name="company" autoComplete="organization" maxLength={120} readOnly={busy}/></label>
+      <label>Enquiry type<select name="type" required defaultValue="" disabled={busy}>
         <option value="" disabled>Choose a type</option>
-        {['Employment','Freelance project','Collaboration','General enquiry'].map(x=><option key={x}>{x}</option>)}
+        {enquiryTypes.map(x=><option key={x}>{x}</option>)}
       </select></label>
-      <label className="wide">Message<textarea name="message" required rows={4} maxLength={4000}/></label>
-      <div className="wide"><button className="cta primary" type="submit"><Icon name="copy" size={18}/>Copy enquiry</button><p role="status">{status}</p></div>
-      {manual && <label className="wide">Enquiry draft<textarea readOnly value={manual} rows={7} onFocus={e=>e.target.select()}/></label>}
+      <input className="sr" tabIndex={-1} name="website" autoComplete="off" aria-hidden/>
+      <label className="wide">Message<textarea name="message" value={message} onChange={e=>setMessage(e.target.value)} readOnly={busy} required rows={5} maxLength={4000}/></label>
+      <div className="wide">
+        <div ref={widget}/>
+        <button className="cta primary" disabled={busy} type="submit"><Icon name={live||profileEmail?'arrow':'copy'} size={18}/>{live?(busy?'Sending…':'Send enquiry'):profileEmail?'Open email draft':'Copy enquiry'}</button>
+        {(live||profileEmail)&&<button type="button" className="text-action" onClick={copy}>Copy enquiry</button>}
+        <p role="status">{status}</p>
+      </div>
+      {manual&&<label className="wide">Enquiry draft<textarea readOnly value={manual} rows={7} onFocus={e=>e.target.select()}/></label>}
     </form>
   </section>
 }

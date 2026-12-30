@@ -1,6 +1,6 @@
 import Portfolio from './portfolio'
 import {Icon} from './symbols'
-import {Contact, Profiles} from './hiring'
+import {Process} from './process'
 
 const disciplines = [
   ['Creative production','I turn a brief into a treatment, storyboard and shooting plan. I organise the budget and crew around the shots that matter most.'],
@@ -13,6 +13,7 @@ const disciplines = [
 
 export default function Page(){
   return <Portfolio>
+    <link rel="preload" href="/graphite.webp" as="image" fetchPriority="high"/>
     <section id="expertise" className="chapter columns expertise" aria-labelledby="expertise-heading">
       <h2 id="expertise-heading">My creative<br/> DNA</h2>
       <div>{disciplines.map(([name,body],i)=>
@@ -22,6 +23,7 @@ export default function Page(){
         </details>
       )}</div>
     </section>
+    <Process/>
     <section id="about" className="chapter about" aria-label="About C.E. Shanthosh">
       <p className="caption">About C.E. Shanthosh</p>
       <h2>I started with a phone.</h2>
@@ -30,7 +32,6 @@ export default function Page(){
         <p>That curiosity took me to creative training in Chennai, then into agency production and independent commercial work. Today I work on both sides of the edit, from directing the shoot to delivering the final master.</p>
       </div>
     </section>
-    <Profiles/>
-    <Contact/>
+
   </Portfolio>
 }

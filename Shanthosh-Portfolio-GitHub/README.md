@@ -1,59 +1,41 @@
-# C.E. Shanthosh · Through My Eyes
+# Through my eyes
 
-A responsive portfolio for creative production, cinematography, editing, motion design and CGI. Built with Next.js, React, TypeScript and Canvas.
+[Visit C.E. Shanthosh’s portfolio](https://ceshanthosh.vercel.app/)
 
-![C.E. Shanthosh portfolio with the green iris and dark theme](docs/desktop.png)
+The application lives in the `Shanthosh-Portfolio-GitHub` directory of the repository. This is also the Vercel project root.
 
-[Mobile layout](docs/mobile.png) · [12-second identity study](public/creative-dna.mp4)
+## Explore
 
-## Run locally
+- The eye follows a pointer or briefly responds to a tap. Choose **Dual gaze** for paired tracking. Pause motion, switch themes or replay the introduction from Work. Reduced motion uses a still image.
+- [Creative DNA](https://ceshanthosh.vercel.app/work/dna) is a silent identity study. The player loads on demand.
+- [Through my eyes](https://ceshanthosh.vercel.app/work/iris) has a rotatable iris. Select Wireframe, Clay or Lighting and use the slider to compare with the finished render. The arrow keys rotate the focused model and Home resets it.
+- **Ask Shanthosh** searches the project catalogue and role profiles locally. Hiring connects five disciplines to printable profiles. Brief prepares an editable enquiry. Lab offers example production workflows.
+- The contact form copies a draft when delivery is unavailable. It makes no claim of successful delivery without confirmation from the server.
 
-Use Node.js 26 and npm. The lockfile pins the dependencies. The repository includes the finished web assets and needs no API keys.
+## Development
+
+Use Node.js 26 and npm in this directory.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open [the local site](http://127.0.0.1:3000). On repeat visits, choose **Replay intro** in Work to see the opening again. Reduced motion and data saving disable the animation.
-
-## Production build and tests
-
-Stop the development server before building. Run these commands from the folder that contains `package.json`.
+Open [the development server](http://127.0.0.1:3000). Stop development before a production check.
 
 ```sh
-npm run typecheck
 npm run build
 npm run preview:export
 npm test
+npm start
 ```
 
-The preview command generates `preview/index.html` and the files it needs. Open the HTML directly for an offline review. The browser tests require an installed Google Chrome and verify the production build and the offline version. They use a temporary local port and a simulated clipboard. An optional Edge check runs with `node tests/edge.mjs`.
+The tests use an installed Chrome through Playwright Core, a temporary local server and simulated mail providers. Run them with the optional configuration unset. The offline preview opens from `preview/index.html` with its adjacent assets.
 
-To serve the production build locally, run `npm start` after `npm run build`.
+## Maintenance
 
-## Edit the portfolio
-
-| File | Purpose |
-| --- | --- |
-| `app/portfolio.tsx` | Navigation, opening controls, theme, sound, player and featured work |
-| `app/page.tsx` | Expertise and biography |
-| `app/hiring.tsx` | Role profiles and local enquiry drafts |
-| `app/scene.tsx`, `app/optics.ts` | Projected helix, aperture, motion settings and poster fallback |
-| `app/tokens.css`, `app/globals.css`, `app/adapt.css` | Palette, layout, responsive rules, accessibility and print styles |
-| `public/` | Optimized images, SVG marks and the playable MP4 |
-| `art/` | Source artwork and optional scripts for rebuilding the assets |
-
-### Optional asset generation
-
-- `node art/identity.mjs` regenerates the wordmarks, monograms, icons and compressed eye images.
-- `node art/render.mjs` renders the silent identity study and poster. This uses Chrome and FFmpeg.
-- `node art/share.mjs` captures the social preview with Chrome.
-
-These commands replace the corresponding generated files. The normal build uses the assets already in this repository.
-
-## Project status
-
-This is a review build. The player shows a visual identity study. The five printable role profiles are drafts, and the enquiry form copies text locally without sending or storing it. Search indexing is disabled in `app/layout.tsx` and `next.config.ts`.
-
-Before launch, add cleared portfolio work and a final showreel, confirm the biography and CVs, and connect the approved contact channel. The project has no automatic deployment or publishing workflow.
+- Update the public catalogue in `app/projects.json`, the role profiles in `app/roles.json` and the corresponding media mapping in `app/catalogue.ts`.
+- The hero controller lives in `app/scene.tsx`. The 3D shader in `app/eye-rig.ts` also powers the comparison viewer. Colours, type and responsive styles are under `app/*.css`.
+- The local guide uses no model service and does not store conversation history. The optional `?metrics=1` flag records browser performance marks for selected actions without capturing user text.
+- [.env.example](.env.example) lists optional configuration names. Configure delivery only on the server with a verified sender, recipient, Resend and Turnstile. Keep secrets out of repository files and public settings.
+- The existing noindex setting remains in place. Review both `app/layout.tsx` and `next.config.ts` before enabling search indexing.

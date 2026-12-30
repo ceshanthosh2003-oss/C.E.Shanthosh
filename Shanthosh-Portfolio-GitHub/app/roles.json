@@ -1,0 +1,37 @@
+[
+  {
+    "id": "producer",
+    "title": "Creative Producer",
+    "filter": "Production",
+    "bio": "I take commercial films from the client brief to the final master. I develop the concept, plan the budget and storyboard, coordinate the crew and direct the shoot through post-production.",
+    "focus": "Concept development, art direction, budgeting, crew coordination and delivery"
+  },
+  {
+    "id": "cinematography",
+    "title": "Cinematographer",
+    "filter": "Cinematography",
+    "bio": "I plan how light, composition and camera movement will tell the story. My work ranges from framing architectural spaces on location to controlling reflections on products in the studio.",
+    "focus": "Shot planning, lens selection, studio lighting, location lighting and camera operation"
+  },
+  {
+    "id": "editing",
+    "title": "Video Editor",
+    "filter": "Editing",
+    "bio": "I edit brand films, explainers and short commercials. I shape the pace around the story, then work through sound, colour and the different cuts required for each screen.",
+    "focus": "Premiere Pro, Final Cut Pro and DaVinci Resolve"
+  },
+  {
+    "id": "motion",
+    "title": "Motion Graphics Designer",
+    "filter": "Motion",
+    "bio": "I design animated titles, logo reveals and graphics for brand films. I use timing and typography to guide the viewer through each idea, then composite the graphics into the edit.",
+    "focus": "After Effects, Illustrator and Photoshop"
+  },
+  {
+    "id": "cgi",
+    "title": "3D Artist",
+    "filter": "CGI",
+    "bio": "I build product and architectural scenes from models and surface textures. I shape the lighting and camera move, then render and composite the shot for the edit.",
+    "focus": "Blender, Autodesk Maya and Substance 3D Painter"
+  }
+]

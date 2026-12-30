@@ -54,9 +54,9 @@ test('Opening review', {timeout:110000}, async t=>{
       await link.focus()
       await p.keyboard.press('Enter')
       await p.waitForFunction(()=>document.querySelector('video').currentTime>0)
-      assert.equal(await p.locator('dialog').isVisible(),true)
+      assert.equal(await p.locator('dialog[aria-labelledby=film-title]').isVisible(),true)
       await p.keyboard.press('Escape')
-      await p.locator('dialog').waitFor({state:'hidden'})
+      await p.locator('dialog[aria-labelledby=film-title]').waitFor({state:'hidden'})
       assert.ok(await link.evaluate(el=>el===document.activeElement))
       await button('Light theme').click()
       await button('Interface sound').click()
@@ -82,7 +82,7 @@ test('Opening review', {timeout:110000}, async t=>{
       assert.equal(new URL(page.url()).hash,'#'+name.toLowerCase())
     }
     await page.locator('summary').nth(3).click()
-    assert.equal(await page.locator('details[open]').count(),1)
+    assert.equal(await page.locator('#expertise details[open]').count(),1)
     for(const role of await page.locator('.roles button').all()){
       await role.click()
       assert.equal(await page.locator('.profile h3').textContent(),await role.textContent())
@@ -104,7 +104,7 @@ test('Opening review', {timeout:110000}, async t=>{
         bottom:document.querySelector('.actions').getBoundingClientRect().bottom,
         overflow:document.documentElement.scrollWidth-innerWidth,
         name:document.querySelector('h1').innerText,
-        motion:!!document.querySelector('.motion')
+        motion:!!document.querySelector('.motion[aria-label="Pause motion"]')
       }))
       assert.equal(result.name,'C.E. SHANTHOSH')
       assert.ok(result.bottom<=height,'Actions below fold at '+width+'px')
@@ -127,10 +127,26 @@ test('Opening review', {timeout:110000}, async t=>{
     const p=await browser.newPage()
     await p.addInitScript(()=>{HTMLCanvasElement.prototype.getContext=()=>null})
     await p.goto(local)
-    await p.locator('.motion').waitFor()
+    await p.locator('.motion').first().waitFor()
     await p.getByText('Showreel Preview').click()
     await p.locator('dialog[open]').waitFor()
     await p.close()
+  })
+  await t.test('Hosted project links and privacy boundaries',async()=>{
+    for(const id of ['iris','dna']){
+      const page=await open(local+'work/'+id)
+      assert.ok(await page.locator('h1.project-title').isVisible())
+      assert.equal(await page.locator('.next-work').getAttribute('href'),'/work/'+(id==='iris'?'dna':'iris'))
+      if(id==='dna'){
+        await page.locator('.case-poster').click()
+        await page.waitForFunction(()=>document.querySelector('video').currentTime>0)
+      }
+      await page.close()
+    }
+    assert.equal((await fetch(local+'work/unpublished')).status,404)
+    assert.equal((await fetch(local+'films/unpublished.mp4')).status,404)
+    assert.equal((await fetch(local+'cvs/Shanthosh-producer.pdf')).status,404)
+    assert.deepEqual(await (await fetch(local+'api/contact')).json(),{siteKey:''})
   })
   assert.deepEqual(errors,[])
 })
