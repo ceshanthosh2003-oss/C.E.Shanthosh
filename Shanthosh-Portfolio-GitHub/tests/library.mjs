@@ -1,0 +1,92 @@
+// Run against the local preview. Only the entry created by this check is archived.
+import {chromium} from 'playwright-core'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+const root='http://localhost:3030'
+const api=root+'/api/library'
+const b=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+const p=await b.newPage({viewport:{width:1440,height:900}})
+p.setDefaultTimeout(12000)
+const errors=[]
+p.on('pageerror',e=>errors.push(e.message))
+const btn=name=>p.getByRole('button',{name,exact:true})
+const list=async(manage=false)=>(await (await fetch(api+(manage?'?manage=1':''))).json()).films
+const test='Local preview test '+Date.now()
+let id
+fs.mkdirSync('tmp',{recursive:true})
+try {
+ const before=await list(true)
+ assert.ok(Array.isArray(before))
+ assert.equal((await fetch(api,{method:'POST'})).status,403)
+ await p.goto(root+'/studio#add')
+ await p.locator('.drop-film').waitFor()
+ await p.locator('input[type=file]').setInputFiles('public/creative-dna.mp4')
+ await p.waitForFunction(()=>document.querySelector('video')?.duration>0)
+ await p.getByLabel('Film title').fill(test)
+ await p.getByLabel('Client',{exact:true}).fill('Playback check')
+ await p.getByLabel('Your role').fill('Editor')
+ await btn('Cinematography').click()
+ await btn('Editing').click()
+ await p.getByLabel('Project notes',{exact:false}).fill('Local test using the silent opening film.')
+ await p.locator('input[type=range]').fill('5.35')
+ await p.waitForTimeout(450)
+ await p.screenshot({path:'tmp/filled.png'})
+ const created=p.waitForResponse(r=>r.request().method()==='POST'&&r.url()===api)
+ await btn('Add to portfolio').click()
+ assert.equal((await created).status(),201)
+ const result={film:(await list(true)).find(f=>f.title===test)}
+ assert.ok(result.film?.id,result.message)
+ id=result.film.id
+ assert.equal(result.film.title,test)
+ assert.equal(result.film.frame,5.35)
+ console.log('Created with selected cover',id)
+ const row=p.locator('.film-row').filter({hasText:test})
+ await row.waitFor()
+ assert.ok((await list()).some(f=>f.id===id))
+ const bytes=await fetch(api+'?id='+id+'&asset=video',{headers:{Range:'bytes=10-299'}})
+ assert.equal(bytes.status,206)
+ assert.equal((await bytes.arrayBuffer()).byteLength,290)
+ const poster=await fetch(api+'?id='+id+'&asset=poster')
+ assert.equal(poster.headers.get('content-type'),'image/webp')
+ assert.ok((await poster.arrayBuffer()).byteLength>10000)
+ await row.getByText('View film').click()
+ await p.locator('.project-dialog[open] .case-poster').click()
+ await p.waitForFunction(()=>document.querySelector('.case video')?.currentTime>0)
+ await p.keyboard.press('Escape')
+ await p.locator('.project-dialog').waitFor({state:'hidden'})
+ const tile=p.locator('.work-tile').filter({hasText:test})
+ await tile.waitFor()
+ await btn('Cinematography').click()
+ await tile.waitFor()
+ await btn('Motion graphics').click()
+ await tile.waitFor({state:'hidden'})
+ await btn('Editing').click()
+ await tile.waitFor()
+ console.log('Streaming, poster, details, Escape and filters passed')
+ await p.locator('.manage').click()
+ await row.getByText('Edit',{exact:true}).click()
+ await p.waitForFunction(()=>document.querySelector('video')?.duration>0)
+ await p.locator('input[type=range]').fill('2.4')
+ await p.getByLabel('Show in local portfolio').uncheck()
+ await btn('Save changes').click()
+ await row.getByText('Draft',{exact:true}).waitFor()
+ assert.ok(!(await list()).some(f=>f.id===id))
+ const edited=(await list(true)).find(f=>f.id===id)
+ assert.equal(edited.frame,2.4)
+ assert.notEqual(edited.posterKey,result.film.posterKey)
+ await row.getByText('Archive',{exact:true}).click()
+ await btn('Archive film').click()
+ await row.waitFor({state:'hidden'})
+ assert.equal((await list(true)).length,before.length)
+ assert.equal((await fetch(api+'?id='+id+'&asset=poster')).status,404)
+ id=undefined
+ console.log('Cover replacement, draft, archive and library count passed')
+ assert.deepEqual(errors,[])
+} catch(e) {
+ console.log('At',p.url(),await p.locator('[role=alert]').allTextContents())
+ await p.screenshot({path:'tmp/failed.png'})
+ throw e
+} finally {
+ if(id&&(await list(true)).some(f=>f.id===id&&f.title===test))await fetch(api+'?id='+id,{method:'DELETE',headers:{Origin:root,'X-Studio':'local'}})
+ await b.close()
+}

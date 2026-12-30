@@ -1,4 +1,5 @@
 :root {
+  --mono:var(--sora),var(--manrope),sans-serif;
   color-scheme:dark;
   --ground:#070d06;--hero:#050906;--panel:#101a10;--ink:#f3fbe6;--soft:#c1c9bd;
   --accent:#c7e9a5;--focus:#8fcf6a;--primary:#c7e9a5;--primary-hot:#ddffc1;--primary-ink:#12200c;

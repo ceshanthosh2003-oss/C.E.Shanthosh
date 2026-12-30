@@ -29,7 +29,7 @@ for(const file of fs.readdirSync('app').filter(f=>/\.tsx?$/.test(f)&&f!=='layout
   const script=ts.transpile(read('app/'+file),{target:ts.ScriptTarget.ES2020,module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX})
   code+='factories["./'+path.parse(file).name+'"]=function(module,exports,require){\n'+script+'\n};\n'
 }
-code+='require("react-dom/client").createRoot(document.querySelector("#preview")).render(require("react").createElement(require("./page").default));'
+code+='require("react-dom/client").createRoot(document.querySelector("#preview")).render(require("react").createElement(require("react").Fragment,null,require("react").createElement(require("./page").default),require("react").createElement(require("./motion").Motion)));'
 let html=read('.next/server/app/index.html')
 let css=Array.from(html.matchAll(/<link rel="stylesheet" href="\/_next\/(.*?)"/g),m=>read('.next/'+m[1])).join('\n')
 css=css.replace(/url\(["']?\/_next\/(.*?woff2)["']?\)/g,(_,f)=>'url("'+src('font/woff2','.next/'+f)+'")')
@@ -38,7 +38,7 @@ const head=html.split('</head>')[0].replace(/<script src=.*?<\/script>|<link [^>
 const body=html.slice(html.indexOf('<div class="portfolio"'),html.lastIndexOf('</dialog>')+'</dialog></div>'.length)
 if(!body.endsWith('</dialog></div>') || !css.length)throw Error('Unexpected build HTML')
 html=head+'<link rel="icon" href="'+src('image/svg+xml','app/icon.svg')+'"><style>'+css+'</style></head><body><div id="preview">'+body+'</div><script>(()=>{'+code.replace(/<\/script/gi,'<\\/script')+'})();</script></body></html>'
-html=html.replace(/(["'])\/work\//g,'$1#work/').replace(/(["'])\/(creative-dna\.mp4|helix\.webp|graphite\.webp|silver\.webp)/g,'$1./$2')
+html=html.replace(/(["'])\/work\//g,'$1#work/').replace(/(["'])\/((?:tide|craft|arrival-(?:tall|wide)|horizon(?:-small)?)\.(?:webp|mp4)|creative-dna\.mp4|focus\.webp|helix\.webp|graphite\.webp|silver\.webp)/g,'$1./$2')
 fs.writeFileSync(target+'/index.html',html)
-for(const file of ['helix.webp','creative-dna.mp4','graphite.webp','silver.webp'])fs.copyFileSync('public/'+file,target+'/'+file)
-fs.writeFileSync(target+'/licenses.txt',['react','react-dom','scheduler','@fontsource-variable/manrope','@fontsource/anton','@fontsource/ibm-plex-mono'].map(pkg=>pkg+'\n'+read('node_modules/'+pkg+'/LICENSE')).join('\n\n'))
+for(const file of ['craft.webp','tide.webp','tide.mp4','horizon.webp','horizon.mp4','horizon-small.mp4','arrival-wide.webp','arrival-tall.webp','arrival-wide.mp4','arrival-tall.mp4','focus.webp','helix.webp','creative-dna.mp4','graphite.webp','silver.webp'])fs.copyFileSync('public/'+file,target+'/'+file)
+fs.writeFileSync(target+'/licenses.txt',['react','react-dom','scheduler','@fontsource-variable/sora','@fontsource-variable/manrope','@fontsource/anton'].map(pkg=>pkg+'\n'+read('node_modules/'+pkg+'/LICENSE')).join('\n\n'))

@@ -1,5 +1,6 @@
 'use client'
 import {useEffect,useRef,useState} from 'react'
+import {Stage} from './stage'
 import {Icon} from './symbols'
 import {roles,navigate,profileEmail} from './catalogue'
 import {enquiryTypes} from './enquiry'
@@ -7,14 +8,15 @@ import {enquiryTypes} from './enquiry'
 export function Profiles({index,setIndex,select}:{index:number,setIndex:(i:number)=>void,select:(f:string)=>void}){
   const role=roles[index]
   return <section className="chapter columns resume" id="resume" aria-labelledby="resume-heading">
+    <Stage kind="water"/>
     <div>
-      <h2 id="resume-heading">Resume</h2>
+      <h2 id="resume-heading">Experience<em>.</em></h2>
       <div className="roles" role="group" aria-label="Choose a role">
         {roles.map((r,i)=><button key={r.id} aria-pressed={index===i} onClick={()=>setIndex(i)}>{r.title}<Icon name="arrow" size={18}/></button>)}
       </div>
     </div>
     <article className="profile" aria-live="polite" aria-atomic="true">
-      <p className="caption">C.E. Shanthosh　/　Role profile</p>
+      <p className="caption byline">C.E. Shanthosh <span>Role profile</span></p>
       <h3>{role.title}</h3>
       <p>{role.bio}</p>
       <h4>{index<2?'Focus':'Tools'}</h4><p>{role.focus}</p>
@@ -102,9 +104,10 @@ export function Contact({message,setMessage}:{message:string,setMessage:(s:strin
     finally{lock.current=false;sending(false);verify('');if(challenge.current)window.turnstile?.reset(challenge.current)}
   }
   return <section id="contact" className="chapter columns contact" aria-labelledby="contact-heading">
-    <div>
-      <h2 id="contact-heading">Let’s work<br/> together.</h2>
-      <p>Tell me what you’re making, where it will be seen and when you need the final cut.</p>
+    <div className="contact-intro">
+      <Stage kind="light"/>
+      <h2 id="contact-heading">Let’s make a film<em>.</em></h2>
+      <p>What’s the first thing you want people to feel? Tell me about the film, where it will play and when you need it.</p>
       {profileEmail&&<a className="text-action" href={'mailto:'+profileEmail}>{profileEmail} <Icon name="angle" size={18}/></a>}
       <p className="draft">{live?'Spam verification runs through Cloudflare. Sending shares your enquiry with the email service.':profileEmail?'Open a draft in your email app to review and send it.':'Copy your draft to keep it on your device. This form does not send email.'}</p>
     </div>

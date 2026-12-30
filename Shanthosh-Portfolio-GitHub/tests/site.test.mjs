@@ -46,14 +46,14 @@ test('Opening review', {timeout:110000}, async t=>{
       const p=await open(url)
       const button=name=>p.getByRole('button',{name,exact:true})
       await button('Skip intro').waitFor()
-      assert.equal(await p.locator('video').getAttribute('src'),null)
+      assert.equal(await p.locator('dialog[aria-labelledby=film-title] video').getAttribute('src'),null)
       await button('Skip intro').click()
       await button('Pause motion').click()
       await button('Resume motion').waitFor()
-      const link=p.getByRole('link',{name:'Showreel Preview'})
+      const link=p.getByRole('link',{name:'Watch opening film'})
       await link.focus()
       await p.keyboard.press('Enter')
-      await p.waitForFunction(()=>document.querySelector('video').currentTime>0)
+      await p.waitForFunction(()=>document.querySelector('dialog[aria-labelledby=film-title] video').currentTime>0)
       assert.equal(await p.locator('dialog[aria-labelledby=film-title]').isVisible(),true)
       await p.keyboard.press('Escape')
       await p.locator('dialog[aria-labelledby=film-title]').waitFor({state:'hidden'})
@@ -81,7 +81,18 @@ test('Opening review', {timeout:110000}, async t=>{
       await page.locator('nav').getByText(name,{exact:true}).click()
       assert.equal(new URL(page.url()).hash,'#'+name.toLowerCase())
     }
+    assert.equal(await page.locator('.sphere').count(),1)
+    for (const [format,total,ratio] of [['landscape',4,16/9],['portrait',6,9/16]]) {
+      const empty=page.locator('.'+format+' .blank-frame')
+      assert.equal(await empty.count(),total)
+      for(const tile of await empty.all()){
+        const rect=await tile.boundingBox()
+        assert.ok(Math.abs(rect.width/rect.height-ratio)<.01)
+        assert.equal(await tile.innerHTML(),'')
+      }
+    }
     await page.locator('summary').nth(3).click()
+    assert.equal(await page.locator('.still-frame').nth(3).evaluate(el=>getComputedStyle(el).opacity),'1')
     assert.equal(await page.locator('#expertise details[open]').count(),1)
     for(const role of await page.locator('.roles button').all()){
       await role.click()
@@ -128,7 +139,7 @@ test('Opening review', {timeout:110000}, async t=>{
     await p.addInitScript(()=>{HTMLCanvasElement.prototype.getContext=()=>null})
     await p.goto(local)
     await p.locator('.motion').first().waitFor()
-    await p.getByText('Showreel Preview').click()
+    await p.getByText('Watch opening film').click()
     await p.locator('dialog[open]').waitFor()
     await p.close()
   })

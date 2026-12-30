@@ -1,6 +1,6 @@
 @media (prefers-reduced-motion:no-preference) {
   html:not([data-paused=true]) {scroll-behavior:smooth}
-  html:not([data-paused=true]) .audio[aria-pressed=true] i {animation-name:pulse;animation-duration:.67s;animation-direction:alternate;animation-iteration-count:infinite;animation-timing-function:ease-in-out}
+  html:not([data-paused=true]) .audio i {animation-name:pulse;animation-duration:.67s;animation-direction:alternate;animation-iteration-count:infinite;animation-timing-function:ease-in-out}
   @keyframes pulse {from{transform:scaleY(.38)}to{transform:scaleY(1.08)}}
   html:not([data-paused=true]) .nav:hover:before {opacity:1}
   html:not([data-paused=true]) .still:hover img {transform:scale(1.035)}

@@ -1,4 +1,7 @@
 const paths = {
+  upload:<path d="M12 16V3m-5 5 5-5 5 5M3 14v6a1 1 0 001 1h16a1 1 0 001-1v-6"/>,
+  back:<path d="M21 12H3m8 8-8-8 8-8"/>,
+  upRight:<path d="M4 20 20 4M5 4h15v15"/>,
   eye:<><path d="M1 12Q12 -3 23 12Q12 27 1 12Z"/><circle cx="12" cy="12" r="4"/></>,
   download:<path d="M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5"/>,
   chat:<><path d="M20 15a8 8 0 0 0 1.5-5C21 1 4 0 2.5 10a9 9 0 0 0 2 6l-1 5 5-2c3 1 8.5 0 11.5-4z"/><path d="M7 11h.2m4.8 0h.2m4.8 0h.2" strokeWidth="2.6"/></>,

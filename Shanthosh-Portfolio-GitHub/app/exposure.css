@@ -1,0 +1,131 @@
+/* Inset controls sit on the same baseline as the navigation. */
+.mast .switches {--rail-inset:2px;gap:10px}
+.mast .switches button.glass-switch {--knob:43px;--run:52px;height:48px}
+.mast .switches button.audio {--run:43px}
+.mast .glass-switch::before {inset:var(--rail-inset) 0;box-shadow:inset 0 1px 1px #fcffec1c,0 4px 15px #0002}
+.mast .glass-switch .glass-lens {
+  width:calc(var(--knob) - 10px);height:calc(var(--knob) - 10px);left:5px;border-radius:50%;
+  color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--panel));
+  border:1px solid var(--active-edge);box-shadow:inset 0 1px 2px #fff2,0 2px 5px #0002
+}
+.mast .glass-lens::before,.mast .glass-lens::after {display:none}
+.mast .glass-lens .eclipse {width:23px;filter:none}
+.mast .glass-lens .wave {transform:scale(.69);filter:none}
+.mast .glass-switch.audio[aria-pressed=true] .glass-lens {background:var(--primary);color:var(--primary-ink)}
+.mast .glass-switch.audio[aria-pressed=true] .wave {color:inherit}
+.mast .switches[data-alive] .glass-lens {transition:transform .71s cubic-bezier(.4,.04,.18,1),background-color .58s,color .58s,border-color .6s}
+.mast .switch-word {font-weight:660}
+@media(max-width:1160px){
+  .mast .switches button.glass-switch {--knob:39px;--run:46px;height:45px}
+  .mast .switches button.audio {--run:39px}
+}
+@media(max-width:710px),(orientation:landscape) and (max-height:480px){
+  .mast .switches {gap:6px}
+  .mast .switches button.glass-switch {--knob:37px;--run:42px;height:44px}
+  .mast .switches button.audio {--run:34px}
+  .mast .glass-lens .wave {transform:scale(.6)}
+}
+@media screen {
+  .work-backdrop {position:absolute;inset:0;pointer-events:none}
+  .horizon {position:sticky;top:0;width:100%;height:100svh;overflow:hidden;--depth:0;--height:clamp(480px,43vw,970px)}
+  .orbit-light {
+    position:absolute;top:0;right:0;width:83%;height:var(--height);overflow:hidden;
+    mask-image:linear-gradient(90deg,transparent 1%,#000 42%),linear-gradient(transparent,#000 18%,#000 77%,transparent);
+    mask-composite:intersect;transform:translate3d(calc(-14vw * var(--depth)),calc(16svh * var(--depth)),0) scale(calc(1 + .28 * var(--depth)))
+  }
+  .orbit-light>* {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .orbit-light video {opacity:0;transition:opacity .62s ease}
+  .orbit-light .flowing {opacity:1}
+  [data-theme=light] .orbit-light>* {filter:url(#pearl-disc)}
+  [data-theme=light] .orbit-light::after {
+    content:'';position:absolute;inset:0;
+    background:radial-gradient(circle closest-side at 51% 52%,white 3%,#ffffffea 32%,#f9ffdc91 49%,transparent 65%),
+     radial-gradient(ellipse 51% 20% at 56% 51%,#ffffeee0,#fbffdc4a 45%,transparent);
+    mix-blend-mode:screen
+  }
+  .scene-space {position:absolute;inset:0;mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
+  .sky-control {position:absolute;display:grid;place-items:center;right:max(10px,calc(var(--side) / 2 - 22px));top:96px;width:44px;height:44px;pointer-events:auto}
+  .collection,.filters,.work-tools {position:relative}
+  .collection {pointer-events:none}
+  .collection .work-tile {pointer-events:auto}
+  .collection h3 {text-shadow:0 1px 7px var(--ground),0 1px 23px var(--ground)}
+  .blank-frame {border:1px solid var(--edge);background:linear-gradient(138deg,var(--inside),transparent 36%),color-mix(in srgb,var(--ground) 55%,transparent);box-shadow:inset 0 1px 1px var(--inside);backdrop-filter:blur(3.5px)}
+  .work-top p {text-shadow:0 1px 6px var(--ground)}
+  .chapter.expertise {position:relative;isolation:isolate;padding-bottom:clamp(130px,14vw,310px)}
+  .scene-dna {position:absolute;z-index:-1;inset:0 calc(-1 * var(--side));mask-image:linear-gradient(transparent,#000 13%,#000 93%,transparent)}
+  .expertise .craft-rows {
+    padding:clamp(14px,1.8vw,40px);border-radius:26px;backdrop-filter:blur(11px);
+    background:color-mix(in srgb,var(--ground) 80%,transparent);border:1px solid var(--rule)
+  }
+  .expertise h2 {text-shadow:0 1px 12px var(--ground)}
+  .craft-stills {box-shadow:0 17px 48px #030f092e}
+  .about {background:var(--ground);min-height:90svh;display:grid;align-items:center;justify-items:center}
+  .about .scene-edit {
+    position:absolute;inset:-3% -5%;width:auto;height:auto;z-index:-2;
+    mask-image:linear-gradient(transparent,#000 22%,#000 82%,transparent);filter:blur(2.4px) saturate(1.18)
+  }
+  .about .story {
+    position:relative;display:block;width:min(100%,810px);padding:clamp(32px,4.3vw,68px);
+    border-radius:clamp(20px,2.2vw,40px);border:1px solid var(--edge);
+    box-shadow:inset 0 1px 0 #fff3,0 28px 85px #030a0429;
+    background:linear-gradient(140deg,var(--inside),transparent 53%),color-mix(in srgb,var(--ground) 79%,transparent);
+    backdrop-filter:blur(23px) saturate(1.35)
+  }
+  .story h2 {max-width:16ch;font-size:clamp(42px,5vw,84px)}
+  .about .story p:not(.caption) {color:var(--ink);max-width:59ch}
+  .scene-water {position:absolute;z-index:-2;inset:0;background:#001f15}
+  .scene-water video {display:block;position:absolute;inset:-1%;width:102%;height:102%;max-width:none;object-fit:cover;object-position:41% center;filter:blur(2.1px)}
+  .scene-water::after {content:'';position:absolute;inset:0;background:linear-gradient(#01140766,#02220e23 10%,#0311078f 30%,#03190975 71%,#06190c33 93%,#0710088c)}
+  [data-theme=light] .scene-water video {filter:blur(2px) saturate(.68) brightness(1.36)}
+  [data-theme=light] .scene-water::after {background:linear-gradient(#f7ffdf55,#ecffd579 12%,#e4ffcb93 55%,#f2ffe58c)}
+  .resume::before {content:'';position:absolute;inset:clamp(112px,10vw,225px) calc(var(--side) * .46) clamp(98px,9vw,214px);
+    border:1px solid var(--edge);border-radius:clamp(22px,2.8vw,54px);backdrop-filter:blur(14px);
+    background:linear-gradient(143deg,var(--inside),transparent 45%),color-mix(in srgb,var(--ground) 79%,transparent);
+    box-shadow:inset 0 1px 1px #fff4,0 24px 60px #03150922;z-index:-1}
+  .resume .roles button:not([aria-pressed=true]),.resume .profile p:not(.caption) {color:var(--ink)}
+  .resume .profile h3 {line-height:1.13;margin-block:18px}
+  .contact {align-items:center}
+  .contact-intro {position:relative}
+  .scene-light {position:relative;width:124%;aspect-ratio:1.7;margin:0 -12% 3%;mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)}
+  .scene-light strong {position:absolute;top:0;left:0;width:100%;font:620 var(--ui)/1.1 var(--title-face);text-align:center;color:var(--accent);letter-spacing:.07em}
+  .scene-light canvas {mask-image:linear-gradient(transparent,#000 13%,#000 81%,transparent)}
+  .contact input[name=name] {scroll-margin-top:86px;transition:box-shadow .6s,background-color .58s}
+  .contact input[name=name]:is(:hover,:focus) {box-shadow:0 0 0 1px var(--focus),0 0 24px var(--active-edge);background-color:var(--inside)}
+}
+@media screen and (max-width:910px) {
+  .scene-light {width:min(109%,540px);margin:0 auto 16px;left:50%;transform:translateX(-50%);margin-left:0}
+  .chapter.contact {gap:28px}
+  .contact input[name=name] {scroll-margin-top:52svh}
+  .about .story {width:min(100%,640px)}
+  .resume::before {inset-inline:12px}
+  main>.resume {padding-inline:max(36px,var(--side))}
+  .scene-dna {opacity:.94}
+  .chapter.expertise {padding-bottom:188px}
+  .expertise .craft-rows {border-radius:20px}
+  .expertise details summary {padding-inline:10px}
+}
+@media screen and (max-width:760px) {
+  .horizon {--height:clamp(268px,64vw,480px)}
+  .orbit-light {top:42px;width:100%;mask-image:linear-gradient(transparent,#000 14%,#000 78%,transparent);mask-composite:add;transform:translateY(calc(24svh * var(--depth))) scale(calc(1 + .29 * var(--depth)))}
+  .sky-control {right:var(--side);top:calc(9px + var(--height) * .85)}
+  .chapter.expertise {padding-bottom:125px}
+  .scene-dna {mask-image:linear-gradient(transparent,#000 5%,#000 90%,transparent)}
+  .about .scene-edit {inset:0 -31%;filter:blur(1.6px)}
+  .about .story {padding:clamp(22px,5vw,36px)}
+  .story h2 {font-size:clamp(37px,9.6vw,65px)}
+  .resume::before {inset-block:112px 94px}
+  .resume .roles button {gap:12px;text-align:left}
+  .chapter.resume .profile h3 {font-size:clamp(28px,7.4vw,43px)}
+  .contact-intro .draft {margin-top:13px}
+}
+@media screen and (max-width:610px) {
+  .expertise .craft-stills {margin-block:clamp(125px,31vw,168px) 2px}
+  .expertise .scene-dna {top:110px;height:clamp(169px,40vw,220px);bottom:auto}
+  .chapter.expertise {padding-bottom:68px}
+  .scene-light strong {font-size:12px}
+  .expertise .craft-rows {padding:7px 9px}
+  .expertise details p {margin-left:16px}
+  .chapter.expertise .craft-rows summary {font-size:clamp(16px,4.6vw,20px);gap:9px}
+  .contact-intro h2 {margin-bottom:16px}
+}
+@media print,(forced-colors:active) {.work-backdrop,.resume::before {display:none}}

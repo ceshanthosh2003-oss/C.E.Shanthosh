@@ -1,6 +1,6 @@
 'use client'
 import {useState,useRef,useEffect} from 'react'
-import {roles,projects,navigate,pipeline,poster} from './catalogue'
+import {roles,projects,projectLink,type Project,navigate,pipeline,poster} from './catalogue'
 import {Icon} from './symbols'
 
 const intents=[
@@ -17,8 +17,8 @@ const workflows=[
   ['Brand motion','Sketch the transition from a shape to the finished mark. Block the timing in grayscale, then add material highlights and camera movement. Composite the type and check the final hold in wide and vertical formats.']
 ]
 
-export function Guide({compact,onOpen,role,brief,select}:{
-  compact:boolean,onOpen:()=>void,role:(i:number)=>void,brief:(s:string)=>void,select:(s:string)=>void
+export function Guide({clients,compact,onOpen,role,brief,select}:{
+  clients:Project[],compact:boolean,onOpen:()=>void,role:(i:number)=>void,brief:(s:string)=>void,select:(s:string)=>void
 }){
   const dialog=useRef<HTMLDialogElement>(null)
   const [mode,setMode]=useState('Explore')
@@ -39,7 +39,12 @@ export function Guide({compact,onOpen,role,brief,select}:{
     else if(/workflow|creative lab/.test(s.toLowerCase()))setMode('Lab')
   }
   const idx=intents.findIndex(exp=>exp.test(q))
-  const matches=projects.filter(p=>q.includes(p.id)||q.includes(p.title.toLowerCase())||(idx>=0?p.tags.includes(roles[idx].filter):/reel|work|film|project/.test(q)))
+  const matches=[...clients,...projects].filter(p=>{
+    const words=[p.title,p.clientFilm?.client,p.clientFilm?.role].filter(Boolean).map(t=>t!.toLowerCase())
+    if(q.length>1&&words.some(t=>q.includes(t)||t.includes(q)))return true
+    if(/client|commission/.test(q)&&!p.clientFilm)return false
+    return idx>=0?p.tags.includes(roles[idx].filter):/reel|work|film|project|client|commission/.test(q)
+  })
   const about=/background|experience|bio|based|location|who is|where/.test(q)
   const unknown=/rate|price|cost|available|availability|salary|notice period|phone|revenue|years|when /.test(q)
   const profile=roles[picked]
@@ -56,7 +61,7 @@ export function Guide({compact,onOpen,role,brief,select}:{
     <dialog ref={dialog} className="guide" aria-labelledby="guide-heading">
       <header><div><p className="caption">Portfolio guide</p><h2 id="guide-heading">Ask Shanthosh</h2></div>
         <button className="circle" autoFocus onClick={close} aria-label="Close guide"><Icon name="close"/></button></header>
-      <p className="disclosure">Interactive guide using local portfolio information. No generative AI or chat storage.</p>
+      <p className="disclosure">Find a film, explore my experience or put a brief together. Your questions stay on this device.</p>
       <div className="chips modes" role="group" aria-label="Guide mode">{['Explore','Hiring','Brief','Lab'].map(m=><button key={m} aria-pressed={m===mode} onClick={()=>setMode(m)}>{m}</button>)}</div>
       {mode==='Explore'&&<>
         <form className="ask" onSubmit={e=>{e.preventDefault();answer(query)}}>
@@ -68,7 +73,7 @@ export function Guide({compact,onOpen,role,brief,select}:{
             {idx>=0?<><h3>{roles[idx].title}</h3><p>{roles[idx].bio}</p><p>{roles[idx].focus}</p>
               <button className="text-action" onClick={()=>view(idx)}>View role <Icon name="arrow" size={16}/></button>
               </>:about?<p>Shanthosh is a creative producer based in Chennai, India. His background spans agency and independent production, from planning shoots through editing and 3D.</p>:null}
-            {matches.map(p=><a className="suggestion" key={p.id} href={'/work/'+p.id} onClick={close}><img src={poster(p)} width="86" height="52" alt=""/>{p.title}<Icon name="arrow" size={16}/></a>)}
+            {matches.map(p=><a className="suggestion" key={p.id} href={projectLink(p)} onClick={close}><img src={poster(p)} width="86" height="52" alt=""/>{p.title}{p.clientFilm?' · '+p.clientFilm.client:''}<Icon name="arrow" size={16}/></a>)}
             {!matches.length&&idx>=0&&<p>No credited film for this role is available here yet.</p>}
             {idx<0&&!matches.length&&!about&&<p>I couldn’t match this to confirmed portfolio information. Try a discipline or prepare an enquiry.</p>}
           </>)}

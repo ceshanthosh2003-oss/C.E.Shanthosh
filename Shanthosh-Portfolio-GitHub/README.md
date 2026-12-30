@@ -6,11 +6,13 @@ The application lives in the `Shanthosh-Portfolio-GitHub` directory of the repos
 
 ## Explore
 
-- The eye follows a pointer or briefly responds to a tap. Choose **Dual gaze** for paired tracking. Pause motion, switch themes or replay the introduction from Work. Reduced motion uses a still image.
-- [Creative DNA](https://ceshanthosh.vercel.app/work/dna) is a silent identity study. The player loads on demand.
+- The eye follows a pointer or briefly responds to a tap. Pause motion, switch themes or replay the introduction from Work. Reduced motion uses a still image.
+- [Into Focus](https://ceshanthosh.vercel.app/work/dna) is a silent identity study. The player loads on demand.
 - [Through my eyes](https://ceshanthosh.vercel.app/work/iris) has a rotatable iris. Select Wireframe, Clay or Lighting and use the slider to compare with the finished render. The arrow keys rotate the focused model and Home resets it.
 - **Ask Shanthosh** searches the project catalogue and role profiles locally. Hiring connects five disciplines to printable profiles. Brief prepares an editable enquiry. Lab offers example production workflows.
 - The contact form copies a draft when delivery is unavailable. It makes no claim of successful delivery without confirmation from the server.
+
+Work has four empty landscape frames and six portrait frames. The optional film library runs on localhost only via Start-preview.ps1. Its files stay outside source control. Production always disables the studio and its upload API.
 
 ## Development
 

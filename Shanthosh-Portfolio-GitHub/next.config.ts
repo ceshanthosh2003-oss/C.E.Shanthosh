@@ -1,5 +1,8 @@
 import type { NextConfig } from 'next'
 const config: NextConfig = {
+  outputFileTracingRoot: process.cwd(),
+  outputFileTracingExcludes: {'/*':['.local-films/**/*','tmp/**/*','preview/**/*']},
+  turbopack: {root:process.cwd()},
   devIndicators: false,
   poweredByHeader: false,
   async headers() {

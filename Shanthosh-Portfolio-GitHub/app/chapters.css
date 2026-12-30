@@ -1,0 +1,96 @@
+/* Keep the full disk visible, with the title outside its luminous core. */
+@media screen {
+  main>.chapter.work {margin-inline:0;padding:0 var(--side) clamp(70px,7vw,132px);overflow:clip;isolation:isolate;position:relative}
+  .work-lead {position:relative;pointer-events:none;isolation:isolate;display:flex;align-items:center;min-height:clamp(480px,43vw,970px);padding-block:112px 52px}
+  .work-lead .work-top {position:relative;display:block;width:41%}
+  .work-top h2 {max-width:9ch;font-size:clamp(58px,6.8vw,140px);line-height:1.01;letter-spacing:-.065em}
+  .work .work-top p {margin:24px 0 12px;max-width:36ch}
+  .work-top .replay {pointer-events:auto;font-size:var(--ui);color:var(--accent)}
+  .collection+.collection {margin-top:clamp(44px,5vw,88px)}
+  .collection>h3 {font:620 clamp(22px,2vw,38px)/1.2 var(--title-face);letter-spacing:-.045em;margin:0 0 clamp(19px,2vw,34px)}
+  .collection .film-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,1.6vw,32px)}
+  .portrait .film-grid {grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(10px,1.2vw,26px)}
+  .collection .film-grid .work-tile:nth-child(n) {grid-column:auto!important}
+  .collection {--format:16/9;--corner:clamp(12px,1.3vw,24px)}
+  .portrait {--format:9/16;--corner:clamp(10px,1vw,16px)}
+  .blank-frame,.collection .film-grid .work-tile:nth-child(n) .tile-window {
+    aspect-ratio:var(--format)!important;border-radius:var(--corner);height:auto;width:100%
+  }
+
+  .portrait .tile-label {align-items:start;overflow-wrap:anywhere}
+  .portrait .tile-label h3 {font-size:var(--ui)}
+  .portrait .tile-label svg {display:none}
+  .portrait .timer {top:10px;bottom:auto;right:10px}
+  .portrait .film-mark {bottom:10px;left:10px;width:34px;height:34px}
+  .case .screen {align-items:center}
+  .case .screen :is(.case-poster,video) {aspect-ratio:16/9;width:min(100%,117.333svh);min-height:0;object-fit:contain}
+  .case .screen.upright :is(.case-poster,video) {aspect-ratio:9/16;width:min(100%,37.125svh);max-height:66svh;min-height:0;object-fit:contain}
+  .case .screen.upright .case-poster img {object-fit:contain}
+  .work-tools {margin-top:28px}
+  .work-tools .manage {margin-left:auto}
+
+  /* The stills change with the open discipline, without a second interaction. */
+  .craft-intro {min-width:0}
+  .craft-stills {position:relative;aspect-ratio:1.5;overflow:hidden;border-radius:clamp(14px,1.45vw,30px);margin-top:clamp(25px,3.7vw,64px)}
+  .still-frame {position:absolute;inset:0;background:url('/craft.webp') no-repeat 0 0/202% 303%;opacity:0;transition:opacity .55s ease}
+  .still-frame:nth-child(even) {background-position-x:100%}
+  .still-frame:is(:nth-child(3),:nth-child(4)) {background-position-y:50%}
+  .still-frame:nth-child(n+5) {background-position-y:100%}
+  .still-frame:first-child {opacity:1}
+  .expertise:has(details:nth-child(2)[open]) .still-frame:nth-child(2),
+  .expertise:has(details:nth-child(3)[open]) .still-frame:nth-child(3),
+  .expertise:has(details:nth-child(4)[open]) .still-frame:nth-child(4),
+  .expertise:has(details:nth-child(5)[open]) .still-frame:nth-child(5),
+  .expertise:has(details:nth-child(6)[open]) .still-frame:nth-child(6) {opacity:1}
+
+  .scene {pointer-events:none;user-select:none;overflow:hidden}
+  .scene img,.scene canvas {position:absolute;width:100%;height:100%;inset:0}
+  .scene img {object-fit:cover}
+  .about,.resume {isolation:isolate;position:relative;overflow:clip}
+  .story p.caption {font-size:var(--ui)}
+  .story h2 {margin:20px 0 30px;font:700 clamp(50px,5.4vw,110px)/1.04 var(--title-face);letter-spacing:-.055em;max-width:12ch;text-transform:none}
+  .story p:not(.caption) {font-size:clamp(16px,1.29vw,22px)}
+  .story p+p {margin-top:1em}
+
+  /* Sunlight over the role list, caustics below the profile. */
+  main>.resume {margin-inline:0;padding:clamp(164px,14vw,300px) var(--side) clamp(150px,13vw,285px)}
+  .resume .byline {display:flex;align-items:center;gap:14px;flex-wrap:wrap;font:640 clamp(16px,1.3vw,23px)/1.4 var(--title-face);letter-spacing:-.025em;color:var(--ink);text-transform:none}
+  .resume .byline span {font:600 var(--ui)/1.4 var(--manrope);letter-spacing:0;color:var(--accent);border-left:1px solid var(--edge);padding-left:14px}
+  .resume .profile {align-self:start}
+  .roles button {text-shadow:0 0 16px var(--ground)}
+  .contact {align-items:center}
+  .contact-intro {min-width:0}
+  .contact .draft {max-width:40ch}
+}
+@media screen and (max-width:1000px) {
+  .work-lead .work-top {width:38%}
+  .portrait .film-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media screen and (max-width:910px) {
+  .craft-stills {max-width:560px;aspect-ratio:1.5}
+  .expertise .craft-intro {display:flex;justify-content:space-between;align-items:center}
+  .craft-intro .craft-stills {width:50%;margin:0}
+  .resume .roles {max-width:none}
+  .resume .profile {padding:0;border:0}
+  .contact-intro {text-align:center}
+  .contact .contact-intro p {margin-inline:auto}
+}
+@media screen and (max-width:760px) {
+  .work-lead {display:block;padding-top:clamp(279px,68vw,480px);padding-bottom:38px}
+  .work-lead .work-top {width:100%}
+  .work-top h2 {max-width:none;font-size:clamp(34px,9.5vw,60px)}
+  .work .work-top p {max-width:46ch;margin:14px 0 2px}
+  .collection .film-grid {gap:14px}
+  .portrait .film-grid {gap:10px}
+  .story h2 {margin:13px 0 21px;max-width:14ch;font-size:clamp(42px,9.5vw,68px)}
+  .story p.caption {font-size:13px}
+}
+@media screen and (max-width:610px) {
+  .landscape .film-grid {grid-template-columns:minmax(0,1fr)}
+  .expertise .craft-intro {display:block}
+  .craft-intro .craft-stills {width:100%;margin-top:22px}
+  .collection>h3 {font-size:21px}
+}
+@media print,(forced-colors:active) {
+  .scene,.horizon,.craft-stills {display:none!important}
+}

@@ -25,10 +25,18 @@ void main(){
   obj.yz=spin(turn.y)*obj.yz;
   vec2 q=obj.xy*R;
   float r=length(q);
-  float edge=1.-smoothstep(.285,.306,r);
+  float edge=1.-smoothstep(.283,.313,r);
   if(obj.z<0.)edge=0.;
   vec2 coord=vec2(.496,.48)+q/vec2(1.5,1.);
   vec3 iris=texture2D(plate,coord).rgb;
+  // The studio softbox is painted into the plate. Replace its rotated
+  // duplicate with nearby fibres at the same radius, then restore it in
+  // screen coordinates below so the reflection stays on the cornea.
+  if(studio<.5 && r>.208 && r<.315 && q.x<0. && q.y<0.){
+    float wedge=smoothstep(.016,.094,min(-q.x,-q.y));
+    vec2 adjacent=vec2(.496,.48)+vec2(q.y,-q.x)/vec2(1.5,1.);
+    iris=mix(iris,texture2D(plate,adjacent).rgb,wedge*smoothstep(.208,.242,r));
+  }
   float spec=pow(max(dot(n,normalize(vec3(-.38,-.53,.79))),0.),64.);
   float rim=pow(1.-n.z,3.);
   vec3 surface=mix(vec3(.012,.016,.012),vec3(.49,.505,.48),day)*(.63+.36*n.z);
@@ -51,10 +59,16 @@ void main(){
     return;
   }
   vec3 base=texture2D(plate,uv).rgb;
-  float amount=smoothstep(.0001,.085,length(turn));
+  // One iris at every angle. Crossfading two pupils causes a double image near neutral.
+  float amount=smoothstep(0.,.27,length(turn));
   float edgeMix=smoothstep(.0,.007,lid)*(1.-smoothstep(.41,.55,d));
-  float original=1.-smoothstep(.32,.385,d);
-  color=mix(base,color,amount*edgeMix*max(edge,original));
+  float original=1.-smoothstep(.313,.36,d);
+  float rimLight=smoothstep(.218,.25,d)*(1.-smoothstep(.36,.455,d));
+  float lowRGB=min(base.r,min(base.g,base.b));
+  float neutral=1.-smoothstep(.09,.24,max(base.r,max(base.g,base.b))-lowRGB);
+  float glint=smoothstep(.48,.78,lowRGB)*neutral*rimLight*smoothstep(.025,.09,min(-p.x,-p.y));
+  color=mix(base,color,edgeMix*max(edge,original));
+  color=mix(color,base,glint*.97);
   color+=vec3(.075,.09,.07)*amount*pow(max(dot(n,normalize(vec3(-.47,-.40,.78))),0.),50.);
   float h=mix(top,mid+.075,blink);
   float b=mix(low,mid+.067,blink);
@@ -68,7 +82,7 @@ void main(){
   gl_FragColor=vec4(color,smoothstep(.0,.004,lid)*(1.-smoothstep(.525,.56,d)));
 }`
 
-export type Rig = { draw:(x:number,y:number,blink:number,pass?:number,split?:number)=>void, free:()=>void }
+export type Rig = { relight:(day:boolean)=>void, draw:(x:number,y:number,blink:number,pass?:number,split?:number)=>void, free:()=>void }
 export function mountRig(canvas:HTMLCanvasElement,light:boolean,studio:boolean,ready:()=>void):Rig|null {
   const gl=canvas.getContext('webgl',{alpha:true,antialias:false,premultipliedAlpha:false})
   if(!gl)return null
@@ -97,7 +111,8 @@ export function mountRig(canvas:HTMLCanvasElement,light:boolean,studio:boolean,r
   for(const direction of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,direction,gl.CLAMP_TO_EDGE)
   const loc=(s:string)=>gl.getUniformLocation(program,s)
   const turn=loc('turn'), blink=loc('blink'), pass=loc('pass'),split=loc('split')
-  gl.uniform1f(loc('day'),light?1:0)
+  const day=loc('day')
+  let sunlight=light
   gl.uniform1f(loc('studio'),studio?1:0)
   const image=new Image()
   let loaded=false
@@ -105,12 +120,20 @@ export function mountRig(canvas:HTMLCanvasElement,light:boolean,studio:boolean,r
     if(gl.isContextLost())return
     try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image)}
     catch{return}
+    gl.uniform1f(day,sunlight?1:0)
     loaded=true
     ready()
   }
   // The offline export embeds both source textures in CSS for file:// use.
-  image.src=getComputedStyle(document.documentElement).getPropertyValue('--poster').trim().replace(/^url\(["']?|["']?\)$/g,'')
+  // Keep the previous texture live until its replacement finishes decoding.
+  // Reusing the context preserves the pupil position across palette changes.
+  function relight(next:boolean){
+    sunlight=next
+    image.src=getComputedStyle(document.documentElement).getPropertyValue('--poster').trim().replace(/^url\(["']?|["']?\)$/g,'')
+  }
+  relight(light)
   return {
+    relight,
     draw(x,y,lid,layer=3,amount=1){
       if(!loaded||gl.isContextLost())return
       gl.viewport(0,0,canvas.width,canvas.height)
